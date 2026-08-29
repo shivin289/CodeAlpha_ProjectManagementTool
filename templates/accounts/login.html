@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Log in — Basecamp Board{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="form-box">
+    <h1>Log in</h1>
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="field">
+          <label>{{ field.label }}</label>
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-block">Log in</button>
+    </form>
+    <p style="margin-top:16px; font-size:0.85rem; color:var(--muted);">New here? <a href="{% url 'register' %}" style="color:var(--accent);">Create an account</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}{{ task.title }} — Basecamp Board{% endblock %}
+{% block content %}
+<div class="container">
+  <p style="margin-top:20px;"><a href="{% url 'board' project.id %}" style="color:var(--accent); font-size:0.85rem;">← Back to {{ project.name }}</a></p>
+
+  <div class="task-detail-grid">
+    <div class="task-main">
+      <h1>{{ task.title }}</h1>
+      <p style="color:var(--muted);">{{ task.description|default:"No description provided." }}</p>
+
+      <h3 style="margin-top:30px; font-size:0.95rem;">Comments</h3>
+      {% for comment in comments %}
+        <div class="comment">
+          <div class="comment-author">{{ comment.author.username }} <span class="comment-time">{{ comment.created_at|timesince }} ago</span></div>
+          <div class="comment-body">{{ comment.content }}</div>
+        </div>
+      {% empty %}
+        <p style="color:var(--muted); font-size:0.85rem;">No comments yet — start the discussion.</p>
+      {% endfor %}
+
+      <form method="post" class="comment-form" style="margin-top:16px;">
+        {% csrf_token %}
+        <textarea name="content" placeholder="Write a comment…" required></textarea>
+        <button type="submit" class="btn btn-sm">Post comment</button>
+      </form>
+    </div>
+
+    <div class="task-side">
+      <div class="side-row"><span>Status</span><span>{{ task.column.name }}</span></div>
+      <div class="side-row"><span>Priority</span><span class="priority-tag priority-{{ task.priority }}">{{ task.priority }}</span></div>
+      <div class="side-row"><span>Assignee</span><span>{{ task.assignee.username|default:"Unassigned" }}</span></div>
+      <div class="side-row"><span>Due date</span><span>{{ task.due_date|date:"d M Y"|default:"—" }}</span></div>
+      <div class="side-row"><span>Created by</span><span>{{ task.created_by.username|default:"—" }}</span></div>
+      <div class="side-row"><span>Created</span><span>{{ task.created_at|timesince }} ago</span></div>
+
+      <form method="post" action="{% url 'delete_task' task.id %}" style="margin-top:18px;" onsubmit="return confirm('Delete this task?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-block btn-sm">Delete task</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

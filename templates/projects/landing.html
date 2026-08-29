@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <h1>Plan the work. See it move, in real time.</h1>
+    <p>Boards, tasks, and comments for small teams — with live updates so everyone sees changes the second they happen.</p>
+    <a href="{% url 'register' %}" class="btn">Create your first board</a>
+    <a href="{% url 'login' %}" class="btn btn-outline" style="margin-left:10px;">Log in</a>
+  </div>
+</section>
+{% endblock %}

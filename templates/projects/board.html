@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ project.name }} — Basecamp Board{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="board-header">
+    <div>
+      <h1>{{ project.name }}</h1>
+      <p>{{ project.description }}</p>
+    </div>
+    <div style="text-align:right;">
+      <div class="live-dot"><span class="dot"></span> Live updates on</div>
+      {% if membership.role == 'owner' %}
+        <form method="post" action="{% url 'add_member' project.id %}" style="margin-top:10px; display:flex; gap:6px;">
+          {% csrf_token %}
+          <input type="text" name="username" placeholder="Add member by username" style="padding:7px 10px; border-radius:6px; border:1px solid var(--border); background:var(--panel); color:var(--text); font-size:0.8rem;">
+          <button type="submit" class="btn btn-sm btn-outline">Add</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div id="live-banner" style="
+    display:inline-block; background:var(--accent); color:#fff; padding:6px 14px; border-radius:20px;
+    font-size:0.78rem; margin-bottom:10px; opacity:0; transform:translateY(-6px);
+    transition:opacity .25s ease, transform .25s ease; position:sticky; top:70px; z-index:10;
+  "></div>
+  <style>#live-banner.show { opacity:1; transform:translateY(0); }</style>
+
+  <div id="board" class="board-scroll" data-project-id="{{ project.id }}">
+    {% for column in columns %}
+      <div class="column">
+        <div class="column-header">
+          <h3>{{ column.name }}</h3>
+          <span class="column-count">{{ column.tasks.count }}</span>
+        </div>
+        <div class="column-drop" data-column-id="{{ column.id }}">
+          {% for task in column.tasks.all %}
+            <div class="task-card" draggable="true" data-task-id="{{ task.id }}" onclick="if(event.target.tagName!=='DIV'||!event.defaultPrevented){}" >
+              <a href="{% url 'task_detail' task.id %}" style="display:block;">
+                <h4>{{ task.title }}</h4>
+                <div class="task-meta">
+                  <span class="priority-tag priority-{{ task.priority }}">{{ task.priority }}</span>
+                  {% if task.assignee %}
+                    <span class="avatar" title="{{ task.assignee.username }}">{{ task.assignee.username|slice:":2"|upper }}</span>
+                  {% endif %}
+                </div>
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+
+        <button class="add-task-btn" data-column-id="{{ column.id }}">+ Add a task</button>
+        <div class="quick-form" id="quick-form-{{ column.id }}">
+          <form method="post" action="{% url 'add_task' project.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="column_id" value="{{ column.id }}">
+            <input type="text" name="title" placeholder="Task title" required>
+            <textarea name="description" rows="2" placeholder="Description (optional)"></textarea>
+            <select name="priority">
+              <option value="low">Low priority</option>
+              <option value="medium" selected>Medium priority</option>
+              <option value="high">High priority</option>
+            </select>
+            <select name="assignee">
+              <option value="">Unassigned</option>
+              {% for m in members %}<option value="{{ m.id }}">{{ m.username }}</option>{% endfor %}
+            </select>
+            <input type="date" name="due_date">
+            <button type="submit" class="btn btn-sm btn-block">Add task</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+<script src="{% static 'js/board.js' %}"></script>
+{% endblock %}

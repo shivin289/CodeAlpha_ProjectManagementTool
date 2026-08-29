@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Your Projects — Basecamp Board{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="dash-header">
+    <div>
+      <h1>Your projects</h1>
+      <p style="color:var(--muted); font-size:0.9rem;">Boards you own or have been added to.</p>
+    </div>
+    <button class="btn" onclick="document.getElementById('new-project-panel').classList.toggle('open')">+ New project</button>
+  </div>
+
+  <div id="new-project-panel" class="inline-form-panel">
+    <form method="post">
+      {% csrf_token %}
+      <div class="field">
+        <label>Project name</label>
+        <input type="text" name="name" required placeholder="e.g. Website Redesign">
+      </div>
+      <div class="field">
+        <label>Description (optional)</label>
+        <textarea name="description" rows="2" placeholder="What is this project about?"></textarea>
+      </div>
+      <button type="submit" class="btn">Create project</button>
+    </form>
+  </div>
+
+  {% if projects %}
+    <div class="project-grid">
+      {% for project in projects %}
+        <a href="{% url 'board' project.id %}" class="project-card">
+          <h3>{{ project.name }}</h3>
+          <p>{{ project.description|default:"No description yet." }}</p>
+          <div class="project-meta">
+            <span>{{ project.tasks.count }} task{{ project.tasks.count|pluralize }}</span>
+            <span>{{ project.members.count }} member{{ project.members.count|pluralize }}</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2>No projects yet</h2>
+      <p>Create your first project board to start assigning and tracking tasks.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
